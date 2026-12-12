@@ -21,21 +21,28 @@ sudo install -d -o deploy -g www-data -m 0755 /var/www/luisdef.com
 
 Substitua `deploy` pela conta real do servidor. Não coloque senhas, chaves privadas, tokens ou arquivos `.env` neste repositório.
 
+Confirme a conta e as permissões no servidor antes de continuar:
+
+```sh
+id deploy
+stat -c '%U:%G %a %n' /var/www/luisdef.com
+```
+
 ## 2. Transferir os arquivos do site
 
 Execute na raiz do repositório, substituindo `deploy@SERVER` pelo usuário e endereço SSH do servidor:
 
 ```sh
-rsync -av --delete -e ssh \
-  index.html en/ assets/ robots.txt sitemap.xml \
-  deploy@SERVER:/var/www/luisdef.com/
+rsync -av -e ssh index.html robots.txt sitemap.xml deploy@SERVER:/var/www/luisdef.com/
+rsync -av -e ssh en/ deploy@SERVER:/var/www/luisdef.com/en/
+rsync -av -e ssh assets/ deploy@SERVER:/var/www/luisdef.com/assets/
 ```
 
-O comando transfere somente os arquivos públicos necessários; não envia `.git`, documentação ou arquivos de configuração local. `--delete` remove do destino arquivos antigos que já não existem na lista publicada. Confira cuidadosamente o destino antes de executar.
+Os comandos transferem somente os arquivos públicos necessários; não enviam `.git`, documentação ou arquivos de configuração local. Eles não removem arquivos existentes nem alteram o blog em `/blog`. Confira o destino antes de executar; arquivos antigos precisam ser removidos separadamente após revisão.
 
 ## 3. Configurar o virtual host
 
-Crie `/etc/nginx/sites-available/luisdef.com`:
+Antes de criar ou substituir qualquer configuração, inspecione o virtual host existente e faça backup. Se o blog já estiver configurado, preserve suas diretivas e integre o portfólio à configuração atual; não sobrescreva as regras de `/blog` com este exemplo. Em um servidor novo, crie `/etc/nginx/sites-available/luisdef.com`:
 
 ```nginx
 server {
